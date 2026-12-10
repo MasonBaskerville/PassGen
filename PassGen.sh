@@ -12,17 +12,22 @@ echo "$description"
 echo "$breaker"
 
 #variable init
-length=0
+length=16
 uppercase="false"
 lowercase="false"
 symbols="false"
 numbers="false"
 
+#argument and variable
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --length)
-            length="$2"
-            shift 2
+            if [[ -z "$2" ]]; then
+                shift
+            else
+                length="$2"
+                shift 2
+            fi
             ;;
         --uppercase)
             uppercase=true
@@ -47,8 +52,34 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+#dataset creation
+dataset=""
+if [[ "$uppercase" == "true" ]]; then
+    dataset+="A-Z"
+fi
+if [[ "$lowercase" == "true" ]]; then
+    dataset+="a-z"
+fi
+if [[ "$symbols" == "true" ]]; then
+    dataset+='!$&*@^'
+fi
+if [[ "$numbers" == "true" ]]; then
+    dataset+="0-9"
+fi
+if [[ -z "$dataset" ]]; then
+    echo "needs at least one data type e.g. --lowercase"
+    exit 1
+fi
+
+password=$(tr -dc "$dataset" < /dev/urandom | head -c "$length")
+echo "Password: $password"
+echo "Length: ${#password}"
+
+
 echo "Password length: $length"
 echo "lowercase enabled $lowercase"
 echo "Uppercase enabled: $uppercase"
 echo "Symbols : $symbols"
 echo "numbers : $numbers"
+
+echo "dataset : $dataset"
