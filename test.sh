@@ -19,7 +19,8 @@ lowercase="false"
 symbols="false"
 numbers="false"
 path=""
-encrypted_path=""
+encrypted=""
+output=""
 
 #argument and variable
 while [[ $# -gt 0 ]]; do
@@ -52,7 +53,14 @@ while [[ $# -gt 0 ]]; do
             path="$2"
             shift 2
             ;;
-    
+        --encrypted)
+            encrypted="$2"
+            shift 2
+            ;;
+        --output)
+            output="$2"
+            shift 2
+            ;;
         *)
             echo "Uknown argument: $1"
             exit 1
@@ -116,7 +124,19 @@ if [[ "$symbols" == "true" && ! "$password" =~ [\!\$\&\*\@\^] ]]; then
     echo "doesnt contain symbolic characters"
 fi
 
-if [[ -e "$path" ]]; then
+
+if [[ "$encrypted" != "" ]]; then
+    choice=""
+    read -p "encrypt or decrypt? (e/d): " choice
+    if [[ "$choice" == "e" ]]; then
+        echo "$password" | gpg --symmetric --cipher-algo AES256 --output "${output}.gpg"
+        echo "encrypted successfully!"
+    elif [[ "$choice" == "d" ]]; then
+        gpg --output decrypted.txt --decrypt "$output"
+        echo "decrypted successfully!"
+
+    fi
+elif [[ -e "$path" ]]; then
     choice=""
     read -p "do you want to append or overwrite this file? (a/o): " choice
     if [[ "$choice" == "a" ]]; then
@@ -147,6 +167,7 @@ fi
 
 echo "Password: $password"
 echo "Length: ${#password}"
+echo "Encrypted path: $encrypted_path"
 
 
 
