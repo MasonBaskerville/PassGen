@@ -70,13 +70,49 @@ if [[ -z "$dataset" ]]; then
     echo "needs at least one data type e.g. --lowercase"
     exit 1
 fi
+password=""
 
-password=$(tr -dc "$dataset" < /dev/urandom | head -c "$length")
+if [[ "$uppercase" == "true" ]]; then
+    character=$(tr -dc 'A-Z' < /dev/urandom | head -c 1)
+    password+="$character"
+fi
+if [[ "$lowercase" == "true" ]]; then
+    character=$(tr -dc 'a-z' < /dev/urandom | head -c 1)
+    password+="$character"
+fi
+if [[ "$numbers" == "true" ]]; then
+    character=$(tr -dc '0-9' < /dev/urandom | head -c 1)
+    password+="$character"
+fi
+if [[ "$symbols" == "true" ]]; then
+    character=$(tr -dc '!$&*@^' < /dev/urandom | head -c 1)
+    password+="$character"
+fi
+(( length -= ${#password}))
+
+password+=$(tr -dc "$dataset" < /dev/urandom | head -c "$length")
+
+
+
+
+if [[ "$uppercase" == "true" && ! "$password" =~ [A-Z] ]]; then
+    echo "doesnt contain uppercase characters"
+fi
+if [[ "$lowercase" == "true" && ! "$password" =~ [a-z] ]]; then
+    echo "doesnt contain lowercase characters"
+fi
+if [[ "$numbers" == "true" && ! "$password" =~ [0-9] ]]; then
+    echo "doesnt contain integer characters"
+fi
+if [[ "$symbols" == "true" && ! "$password" =~ [\!\$\&\*\@\^] ]]; then
+    echo "doesnt contain symbolic characters"
+fi
+
 echo "Password: $password"
 echo "Length: ${#password}"
 
 
-echo "Password length: $length"
+echo "Password length - pre-determined characters: $length"
 echo "lowercase enabled $lowercase"
 echo "Uppercase enabled: $uppercase"
 echo "Symbols : $symbols"
