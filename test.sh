@@ -117,10 +117,13 @@ fi
 
 #menu
 menu(){
-    echo "[1] : create "
-    echo "[2] : append "
-    echo "[3] : view"
-   
+    echo "[1] : Create "
+    echo "[2] : Append "
+    echo "[3] : View"
+    echo "[4] : Change PassPhrase"
+}
+passphrase(){
+    gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$1" 3< <(printf '%s' "$2") > /dev/null 2>&1
 }
 
 #passgen option functioning
@@ -230,6 +233,29 @@ elif [[ "$choice" == "3" ]]; then
             exit 1
         fi
     fi
+#passphrase changing
+elif [[ "$choice" == "4" ]]; then
+    gpgconf --reload gpg-agent
+    if [[ ! -d "$path" ]]; then
+        echo "directory does not exist!"
+        exit 1
+    else
+        file=""
+        read -p "Enter the file name : " file
+        encrypted="$path/${file}.gpg"
+        if [[ -f "$encrypted" ]]; then
+            pass=""
+            read -r -s -p "enter the current passphrase : " pass
+            echo
+            if passphrase "$encrypted" "$pass"; then
+                echo "correct"
+                exit 0
+            else
+                echo "wrong passphrase"
+                exit 1
+            fi
+        fi
+    fi
 
 #error handle
 else
@@ -238,47 +264,6 @@ else
 fi
 
 
-
-
-
-#if [[ "$encrypted" != "" ]]; then
-#    choice=""
-#    read -p "encrypt or decrypt? (e/d): " choice
-#    if [[ "$choice" == "e" ]]; then
-#        echo "$password" | gpg --symmetric --cipher-algo AES256 --output "${output}.gpg"
-#        echo "encrypted successfully!"
-#    elif [[ "$choice" == "d" ]]; then
-#        gpg --output decrypted.txt --decrypt "$output"
-#        echo "decrypted successfully!"
-#    fi
-#elif [[ -e "$path" ]]; then
-#    choice=""
-#    read -p "do you want to append or overwrite this file? (a/o): " choice
-#    if [[ "$choice" == "a" ]]; then
-#        echo "$password" >> "$path"
-#    elif [[ "$choice" == "o" ]]; then
-#        echo "$password" > "$path"
-#    else
-#        echo "$choice was not a valid option"
-#        exit 1
-#    fi
-#
-#
-#elif [[ ! -e "$path" ]]; then
-#    choice=""
-#    name=""
-#    
-#    read -p "do you want to create this file? (y/n): " choice
-#    if [[ "$choice" == "y" ]]; then
-#        echo "$password" > "$path"
-#        
-#    else
-#        exit 0
-#    fi
-#else
-#    echo "invlaid input"
-#    exit 1
-#fi
 
 
 echo "Password: $password"
