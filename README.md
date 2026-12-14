@@ -92,7 +92,7 @@ bash PassGen.sh *then your arguments and path*
 ### Debian & Ubuntu
 - please install the source code zip and un zip it where you plan on using this program/script
 
--install the following dependencies using the commands below :
+- install the following dependencies using the commands below :
 ```text
 sudo apt update
 sudo apt install gnupg pinentry-cures
